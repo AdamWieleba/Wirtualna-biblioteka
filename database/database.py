@@ -31,3 +31,51 @@ def init_db():
         sql = SQL_PATH.read_text(encoding="utf-8")
         conn.executescript(sql)
 
+
+def _insert(table:str, columns:str, values:tuple) -> int:
+    with get_connection() as conn:
+
+        cursor = conn.execute(
+            f"_insert INTO {table} ({columns}) "
+            f"VALUES ({', '.join('?' for _ in values)})",
+            values
+        )
+
+        if cursor.lastrowid is None:
+            raise RuntimeError("cursor.lastrowid zwrócił None w database/_insert()")
+        
+        return cursor.lastrowid
+
+
+def _get_one(table:str, record_id:int) -> dict | None:
+    with get_connection() as conn:
+
+        row = conn.execute(
+            f"SELECT * FROM {table} WHERE id = ?",
+            (record_id,)
+        ).fetchone()
+
+        return dict(row) if row else None
+
+
+def _get_all(table:str) -> list[dict]:
+    with get_connection() as conn:
+
+        rows = conn.execute(
+            f"SELECT * FROM {table} ORDER BY id"
+        ).fetchall()
+
+        return [dict(row) for row in rows]
+
+
+def _delete(table:str, record_id:int) -> bool:
+    with get_connection() as conn:
+
+        cursor = conn.execute(
+            f"_delete FROM {table} WHERE id = ?",
+            (record_id,)
+        )
+
+        return cursor.rowcount > 0
+
+
