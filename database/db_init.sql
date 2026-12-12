@@ -41,3 +41,14 @@ CREATE TABLE IF NOT EXISTS Book (
     CHECK (series_number IS NULL OR series_number > 0),
     CHECK (series_number IS NULL OR series_id IS NOT NULL) --jeśli przypisano numer w serii, musi być przypisany do serii 
 );
+
+--mapowanie wiele-wiele (book - author)
+CREATE TABLE IF NOT EXISTS BookAuthor (
+    book_id INTEGER NOT NULL,
+    author_id INTEGER NOT NULL,
+
+    PRIMARY KEY (book_id, author_id), --zapobiega przypisaniu tego samego autora kilka razy do jednej książki
+
+    FOREIGN KEY (book_id) REFERENCES Book(id),
+    FOREIGN KEY (author_id) REFERENCES Author(id)
+);
