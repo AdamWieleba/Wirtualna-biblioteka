@@ -7,8 +7,8 @@ SQL_PATH = Path(__file__).with_name("db_init.sql")
 
 
 @contextmanager
-def get_connection(db_path = DB_PATH):
-    conn = sqlite3.connect(db_path)
+def get_connection():
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     # pozwala na bezpośrednie dict(query_res) i res["col_name"] 
 
@@ -36,7 +36,7 @@ def _insert(table:str, columns:str, values:tuple) -> int:
     with get_connection() as conn:
 
         cursor = conn.execute(
-            f"_insert INTO {table} ({columns}) "
+            f"INSERT INTO {table} ({columns}) "
             f"VALUES ({', '.join('?' for _ in values)})",
             values
         )
@@ -88,7 +88,7 @@ def _delete(table:str, record_id:int) -> bool:
     with get_connection() as conn:
 
         cursor = conn.execute(
-            f"_delete FROM {table} WHERE id = ?",
+            f"DELETE FROM {table} WHERE id = ?",
             (record_id,)
         )
 
