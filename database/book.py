@@ -1,4 +1,7 @@
-from .database import _insert, _get_one, _get_all, _delete
+from .database import _insert, _get_one, _get_all, _update, _delete, _verify_columns
+
+ALLOWED_COLUMNS = {"title", "publication_year", "publisher_id", "category_id", "series_id", "series_number"}
+
 
 def add_book(
     title:str,
@@ -22,6 +25,11 @@ def get_book(book_id:int) -> dict | None:
 
 def get_all_books() -> list[dict]:
     return _get_all("Book")
+
+
+def update_book(book_id:int, data:dict) -> bool:
+    _verify_columns(ALLOWED_COLUMNS, data)
+    return _update("Book", book_id, data)
 
 
 def delete_book(book_id:int) -> bool:

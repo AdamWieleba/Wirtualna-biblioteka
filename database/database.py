@@ -68,6 +68,22 @@ def _get_all(table:str) -> list[dict]:
         return [dict(row) for row in rows]
 
 
+def _update(table:str, id:int, data:dict) -> bool:
+    if not data: return False
+
+    columns = ", ".join(f"{column} = ?" for column in data)
+    values = tuple(data.values()) + (id,)
+
+    with get_connection() as conn:
+
+        cursor = conn.execute(
+            f"UPDATE {table} SET {columns} WHERE id = ?",
+            values
+        )
+
+        return cursor.rowcount > 0
+
+
 def _delete(table:str, record_id:int) -> bool:
     with get_connection() as conn:
 
@@ -78,4 +94,10 @@ def _delete(table:str, record_id:int) -> bool:
 
         return cursor.rowcount > 0
 
+
+def _verify_columns(allowed:set, data:dict):
+    invalid_columns = set(data) - allowed
+
+    if invalid_columns:
+        raise ValueError(f"Niedozwolone kolumny: {invalid_columns}")
 
