@@ -1,10 +1,15 @@
 from flask import Flask
 from app.config import DevelopmentConfig
+from app.routes.health import health_bp
+from app.errors import register_error_handlers
 
 def create_app(config_class=DevelopmentConfig):
     app = Flask(__name__)
 
     app.config.from_object(config_class)
+
+    app.register_blueprint(health_bp)
+    register_error_handlers(app)
 
     return app
 
