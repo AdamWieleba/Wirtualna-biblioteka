@@ -3,7 +3,7 @@ from app.config import DevelopmentConfig
 from app.routes.health import health_bp
 from app.errors import register_error_handlers
 
-def create_app(config_class=DevelopmentConfig):
+def create_app(config_class:type = DevelopmentConfig):
     app = Flask(__name__)
 
     app.config.from_object(config_class)
