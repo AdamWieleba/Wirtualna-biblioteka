@@ -1,6 +1,4 @@
-
 import sqlite3
-
 from flask import Blueprint, jsonify, request, url_for
 
 from app.schemas.book_schema import validate_book_payload
@@ -12,9 +10,7 @@ from app.services.book_service import (
     update_book,
 )
 
-
 book_bp = Blueprint("books", __name__, url_prefix="/api/books")
-
 
 @book_bp.get("")
 def get_books():
