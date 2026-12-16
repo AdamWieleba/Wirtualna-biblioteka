@@ -3,6 +3,7 @@ from app.config import DevelopmentConfig
 from app.routes.health import health_bp
 from app.routes.book import book_bp
 from app.routes.author import author_bp
+from app.routes.publisher import publisher_bp
 from app.errors import register_error_handlers
 
 def create_app(config_class:type = DevelopmentConfig):
@@ -13,6 +14,7 @@ def create_app(config_class:type = DevelopmentConfig):
     app.register_blueprint(health_bp)
     app.register_blueprint(book_bp)  
     app.register_blueprint(author_bp)
+    app.register_blueprint(publisher_bp)
 
     register_error_handlers(app)
 
