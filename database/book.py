@@ -1,4 +1,4 @@
-from .database import _insert, get_connection, _update, _delete, _verify_columns
+from .database import get_connection, _verify_columns
 
 ALLOWED_COLUMNS = {"title", "publication_year", "publisher_id", "category_id", "series_id", "series_number"}
 
@@ -9,13 +9,34 @@ def add_book(
     publisher_id:int,
     category_id:int,
     series_id:int | None = None,
-    series_number:int | None = None
+    series_number:int | None = None,
+    author_ids:list[int] | None = None
 ) -> int:
+    # książka i jej autorzy zapisują się w jednej transakcji:
+    # jeśli któryś autor nie istnieje, nie powstaje też książka
 
-    return _insert(
-        "Book",
-        "title, publication_year, publisher_id, category_id, series_id, series_number",
-        (title, publication_year, publisher_id, category_id, series_id, series_number)
+    with get_connection() as conn:
+        cursor = conn.execute(
+            "INSERT INTO Book (title, publication_year, publisher_id, category_id, series_id, series_number) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (title, publication_year, publisher_id, category_id, series_id, series_number)
+        )
+
+        book_id = cursor.lastrowid
+        if book_id is None:
+            raise RuntimeError("cursor.lastrowid zwrócił None w add_book()")
+
+        _set_book_authors(conn, book_id, author_ids or [])
+
+        return book_id
+
+
+def _set_book_authors(conn, book_id:int, author_ids:list[int]) -> None:
+    # zastępuje całą listę autorów książki podaną listą
+    conn.execute("DELETE FROM BookAuthor WHERE book_id = ?", (book_id,))
+    conn.executemany(
+        "INSERT INTO BookAuthor (book_id, author_id) VALUES (?, ?)",
+        [(book_id, author_id) for author_id in author_ids]
     )
 
 
@@ -179,10 +200,32 @@ def search_books(
     return _fetch_books(query, tuple(params))
 
 
-def update_book(book_id:int, data:dict) -> bool:
+def update_book(book_id:int, data:dict, author_ids:list[int] | None = None) -> bool:
+    # author_ids=None  -> autorzy bez zmian
+    # author_ids=[...] -> autorzy zastąpieni podaną listą (pusta lista = brak autorów)
     _verify_columns(ALLOWED_COLUMNS, data)
-    return _update("Book", book_id, data)
+
+    with get_connection() as conn:
+        exists = conn.execute("SELECT 1 FROM Book WHERE id = ?", (book_id,)).fetchone()
+        if not exists:
+            return False
+
+        if data:
+            columns = ", ".join(f"{column} = ?" for column in data)
+            conn.execute(
+                f"UPDATE Book SET {columns} WHERE id = ?",
+                tuple(data.values()) + (book_id,)
+            )
+
+        if author_ids is not None:
+            _set_book_authors(conn, book_id, author_ids)
+
+        return True
 
 
 def delete_book(book_id:int) -> bool:
-    return _delete("Book", book_id)
+    # usuwamy powiązania z autorami, potem samą książkę w tej samej transakcji
+    with get_connection() as conn:
+        conn.execute("DELETE FROM BookAuthor WHERE book_id = ?", (book_id,))
+        cursor = conn.execute("DELETE FROM Book WHERE id = ?", (book_id,))
+        return cursor.rowcount > 0

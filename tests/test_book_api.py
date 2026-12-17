@@ -218,7 +218,7 @@ def test_delete_nonexistent_book(client):
     assert response.status_code == 404
 
 
-def test_delete_book_with_references(client, book_payload, book_data, db):
+def test_delete_book_with_authors(client, book_payload, book_data, db):
     created = client.post("/api/books", json=book_payload)
     book_id = created.get_json()["id"]
 
@@ -232,4 +232,133 @@ def test_delete_book_with_references(client, book_payload, book_data, db):
 
     response = client.delete(f"/api/books/{book_id}")
 
-    assert response.status_code == 409
+    assert response.status_code == 204
+    assert client.get(f"/api/books/{book_id}").status_code == 404
+
+    # powiązanie z autorem zniknęło, sam autor został
+    connection = sqlite3.connect(db)
+    links = connection.execute("SELECT COUNT(*) FROM BookAuthor").fetchone()[0]
+    connection.close()
+    assert links == 0
+    assert client.get(f"/api/authors/{book_data['author_id']}").status_code == 200
+
+
+# AUTORZY KSIĄŻKI (author_ids)
+
+@pytest.fixture
+def two_authors(client, book_data):
+    second = client.post(
+        "/api/authors", json={"first_name": "Anna", "last_name": "Nowak"}
+    ).get_json()["id"]
+    return [book_data["author_id"], second]
+
+
+def test_create_book_with_authors(client, book_payload, two_authors):
+    response = client.post(
+        "/api/books", json={**book_payload, "author_ids": two_authors}
+    )
+
+    assert response.status_code == 201
+    authors = response.get_json()["authors"]
+    assert {a["id"] for a in authors} == set(two_authors)
+
+
+def test_create_book_without_author_ids_has_no_authors(client, book_payload):
+    response = client.post("/api/books", json=book_payload)
+
+    assert response.get_json()["authors"] == []
+
+
+def test_create_book_with_nonexistent_author_creates_nothing(client, book_payload):
+    response = client.post(
+        "/api/books", json={**book_payload, "author_ids": [999]}
+    )
+
+    assert response.status_code == 400
+    assert client.get("/api/books").get_json() == []
+
+
+@pytest.mark.parametrize("bad_value", ["1", [0], [-1], ["a"], [1, 1], [True], 5])
+def test_create_book_with_invalid_author_ids(client, book_payload, bad_value):
+    response = client.post(
+        "/api/books", json={**book_payload, "author_ids": bad_value}
+    )
+
+    assert response.status_code == 400
+    assert "author_ids" in response.get_json()["details"]
+
+
+def test_put_book_replaces_authors(client, book_payload, two_authors):
+    book_id = client.post(
+        "/api/books", json={**book_payload, "author_ids": two_authors}
+    ).get_json()["id"]
+
+    response = client.put(
+        f"/api/books/{book_id}",
+        json={**book_payload, "author_ids": [two_authors[1]]},
+    )
+
+    assert response.status_code == 200
+    assert [a["id"] for a in response.get_json()["authors"]] == [two_authors[1]]
+
+
+def test_put_book_without_author_ids_keeps_authors(client, book_payload, two_authors):
+    book_id = client.post(
+        "/api/books", json={**book_payload, "author_ids": two_authors}
+    ).get_json()["id"]
+
+    response = client.put(
+        f"/api/books/{book_id}", json={**book_payload, "title": "Nowy tytuł"}
+    )
+
+    assert response.status_code == 200
+    assert len(response.get_json()["authors"]) == 2
+
+
+def test_put_book_with_empty_author_ids_removes_authors(client, book_payload, two_authors):
+    book_id = client.post(
+        "/api/books", json={**book_payload, "author_ids": two_authors}
+    ).get_json()["id"]
+
+    response = client.put(
+        f"/api/books/{book_id}", json={**book_payload, "author_ids": []}
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["authors"] == []
+
+
+def test_patch_book_only_author_ids(client, book_payload, two_authors):
+    book_id = client.post("/api/books", json=book_payload).get_json()["id"]
+
+    response = client.patch(
+        f"/api/books/{book_id}", json={"author_ids": two_authors}
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["title"] == "Test Book"
+    assert len(response.get_json()["authors"]) == 2
+
+
+def test_failed_update_with_nonexistent_author_changes_nothing(client, book_payload, two_authors):
+    book_id = client.post(
+        "/api/books", json={**book_payload, "author_ids": two_authors}
+    ).get_json()["id"]
+
+    response = client.patch(
+        f"/api/books/{book_id}", json={"title": "Zmiana", "author_ids": [999]}
+    )
+
+    assert response.status_code == 400
+    book = client.get(f"/api/books/{book_id}").get_json()
+    assert book["title"] == "Test Book"
+    assert len(book["authors"]) == 2
+
+
+def test_search_books_by_author_id_after_assigning(client, book_payload, two_authors):
+    client.post("/api/books", json={**book_payload, "author_ids": [two_authors[0]]})
+    client.post("/api/books", json={**book_payload, "title": "Inna", "author_ids": [two_authors[1]]})
+
+    response = client.get(f"/api/books?author_id={two_authors[1]}")
+
+    assert [b["title"] for b in response.get_json()] == ["Inna"]

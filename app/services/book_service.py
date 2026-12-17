@@ -37,7 +37,10 @@ def create_book(data: dict) -> dict:
 
 
 def update_book(book_id: int, data: dict) -> dict | None:
-    if not db.update_book(book_id, data):
+    data = dict(data)
+    author_ids = data.pop("author_ids", None)
+
+    if not db.update_book(book_id, data, author_ids):
         return None
     return db.get_book(book_id)
 

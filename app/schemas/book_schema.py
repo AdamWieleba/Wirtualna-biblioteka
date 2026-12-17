@@ -6,6 +6,7 @@ BOOK_FIELDS = {
     "category_id",
     "series_id",
     "series_number",
+    "author_ids",
 }
 
 REQUIRED_FIELDS = {
@@ -48,6 +49,16 @@ def validate_book_payload(payload):
                 errors[field] = "Must be an integer or null"
             elif data[field] <= 0:
                 errors[field] = "Must be a positive integer or null"
+
+    # brak author_ids = autorzy zostają bez zmian
+    if "author_ids" in data:
+        author_ids = data["author_ids"]
+        if not isinstance(author_ids, list):
+            errors["author_ids"] = "Must be a list of integers"
+        elif any(type(a) is not int or a <= 0 for a in author_ids):
+            errors["author_ids"] = "Must contain only positive integers"
+        elif len(set(author_ids)) != len(author_ids):
+            errors["author_ids"] = "Must not contain duplicates"
 
     data.setdefault("series_id", None)
     data.setdefault("series_number", None)
