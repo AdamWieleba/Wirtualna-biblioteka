@@ -8,6 +8,7 @@ from app.services.series_service import (
     get_series,
     list_series,
     edit_series,
+    list_books_by_series,
 )
 
 series_bp = Blueprint("series", __name__, url_prefix="/api/series")
@@ -56,6 +57,18 @@ def get_series_by_id(series_id):
         return jsonify({"error": "Series does not exist"}), 404
 
     return jsonify(series), 200
+
+
+@series_bp.get("/<int:series_id>/books")
+def get_books_by_series(series_id):
+    existing_series = get_series(series_id)
+
+    if existing_series is None:
+        return jsonify({"error": "Series does not exist"}), 404
+
+    books = list_books_by_series(series_id)
+
+    return jsonify(books), 200
 
 
 @series_bp.route("/<int:series_id>", methods=["PUT", "PATCH"])

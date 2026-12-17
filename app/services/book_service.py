@@ -8,6 +8,26 @@ def get_book(book_id: int) -> dict | None:
     return db.get_book(book_id)
 
 
+def search_books(
+    title: str | None = None,
+    author: str | None = None,
+    publisher: str | None = None,
+    category_id: int | None = None,
+    author_id: int | None = None,
+    sort_by: str = "id",
+    order: str = "asc"
+) -> list[dict]:
+    return db.search_books(
+        title=title,
+        author=author,
+        publisher=publisher,
+        category_id=category_id,
+        author_id=author_id,
+        sort_by=sort_by,
+        order=order
+    )
+
+
 def create_book(data: dict) -> dict:
     book_id = db.add_book(**data)
     book = db.get_book(book_id)

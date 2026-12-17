@@ -80,6 +80,48 @@ def test_get_nonexistent_book(client):
     assert response.status_code == 404
 
 
+def test_search_books_by_title(client, book_payload):
+    client.post("/api/books", json=book_payload)
+    book_payload["title"] = "Inna książka"
+    client.post("/api/books", json=book_payload)
+
+    response = client.get("/api/books?title=Test")
+
+    assert response.status_code == 200
+    assert len(response.get_json()) == 1
+    assert response.get_json()[0]["title"] == "Test Book"
+
+
+def test_search_books_by_category_and_sort(client, book_payload):
+    client.post(
+        "/api/books",
+        json={**book_payload, "title": "B Książka", "publication_year": 2020}
+    )
+    client.post(
+        "/api/books",
+        json={**book_payload, "title": "A Książka", "publication_year": 2019}
+    )
+
+    response = client.get(
+        f"/api/books?category_id={book_payload['category_id']}"
+        "&sort_by=title&order=asc"
+    )
+
+    assert response.status_code == 200
+    books = response.get_json()
+    assert [book["title"] for book in books] == ["A Książka", "B Książka"]
+
+
+def test_search_books_with_invalid_parameters(client):
+    response = client.get("/api/books?category_id=abc")
+
+    assert response.status_code == 400
+
+    response = client.get("/api/books?sort_by=unknown")
+
+    assert response.status_code == 400
+
+
 # POST
 
 def test_create_book(client, book_payload):

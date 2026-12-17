@@ -8,6 +8,10 @@ def get_series(series_id: int) -> dict | None:
     return db.get_series(series_id)
 
 
+def list_books_by_series(series_id: int) -> list[dict]:
+    return db.get_books_by_series(series_id)
+
+
 def create_series(data: dict) -> dict:
     series_id = db.add_series(**data)
 

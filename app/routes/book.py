@@ -6,7 +6,7 @@ from app.services.book_service import (
     create_book,
     delete_book,
     get_book,
-    list_books,
+    search_books,
     update_book,
 )
 
@@ -14,7 +14,28 @@ book_bp = Blueprint("books", __name__, url_prefix="/api/books")
 
 @book_bp.get("")
 def get_books():
-    return jsonify(list_books()), 200
+    try:
+        category_id = request.args.get("category_id")
+        author_id = request.args.get("author_id")
+
+        if category_id is not None:
+            category_id = int(category_id)
+        if author_id is not None:
+            author_id = int(author_id)
+
+        books = search_books(
+            title=request.args.get("title"),
+            author=request.args.get("author"),
+            publisher=request.args.get("publisher"),
+            category_id=category_id,
+            author_id=author_id,
+            sort_by=request.args.get("sort_by", "id"),
+            order=request.args.get("order", "asc")
+        )
+    except (ValueError, TypeError):
+        return jsonify({"error": "Invalid query parameters"}), 400
+
+    return jsonify(books), 200
 
 
 @book_bp.post("")
@@ -65,7 +86,18 @@ def edit_book(book_id):
         if existing_book is None:
             return jsonify({"error": "Book does not exist"}), 404
 
-        current_data = {k: v for k, v in existing_book.items() if k != "id"}
+        current_data = {
+            k: v for k, v in existing_book.items()
+            if k in {
+                "title",
+                "publication_year",
+                "publisher_id",
+                "category_id",
+                "series_id",
+                "series_number",
+            }
+        }
+        original_payload = payload
         payload = {**current_data, **payload}
 
     data, errors = validate_book_payload(payload)
@@ -74,7 +106,7 @@ def edit_book(book_id):
         return jsonify({"error": "Validation error", "details": errors}), 400
 
     if request.method == "PATCH":
-        data = {k: v for k, v in data.items() if k in request.get_json()}
+        data = {k: v for k, v in data.items() if k in original_payload}
 
     try:
         book = update_book(book_id, data)

@@ -47,6 +47,48 @@ def test_get_nonexistent_series(client):
     assert response.status_code == 404
 
 
+def test_get_books_by_series(client, created_series, db):
+    series_id = created_series["id"]
+
+    connection = sqlite3.connect(db)
+    publisher_id = connection.execute(
+        "INSERT INTO Publisher (name, city) VALUES (?, ?)",
+        ("Wydawnictwo 1", "Miasto 1")
+    ).lastrowid
+    category_id = connection.execute(
+        "INSERT INTO Category (name) VALUES (?)",
+        ("Gatunek 1",)
+    ).lastrowid
+    connection.execute(
+        """
+        INSERT INTO Book (
+            title,
+            publication_year,
+            publisher_id,
+            category_id,
+            series_id,
+            series_number
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        ("Książka z serii", 2010, publisher_id, category_id, series_id, 1)
+    )
+    connection.commit()
+    connection.close()
+
+    response = client.get(f"/api/series/{series_id}/books")
+
+    assert response.status_code == 200
+    assert len(response.get_json()) == 1
+    assert response.get_json()[0]["title"] == "Książka z serii"
+
+
+def test_get_books_by_nonexistent_series(client):
+    response = client.get("/api/series/999/books")
+
+    assert response.status_code == 404
+
+
 # POST
 
 def test_create_series(client, series_payload):
