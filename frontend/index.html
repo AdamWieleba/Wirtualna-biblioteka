@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Wirtualna biblioteka</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="container-xxl py-4">
+<header class="app-header mb-4"><div><span class="eyebrow">KOLEKCJA • KATALOG</span><h1 class="mb-1">Wirtualna biblioteka</h1><p class="text-secondary mb-0">Zarządzaj książkami, autorami i seriami w jednym miejscu.</p></div></header>
+
+<nav class="nav nav-pills app-nav mb-4" aria-label="Główna nawigacja">
+  <button class="nav-link active" onclick="pokazSekcje('ksiazki', this)">Książki</button>
+  <button class="nav-link" onclick="pokazSekcje('series', this)">Serie</button>
+  <button class="nav-link" onclick="pokazSekcje('authors', this)">Autorzy</button>
+  <button class="nav-link" onclick="pokazSekcje('publishers', this)">Wydawnictwa</button>
+  <button class="nav-link" onclick="pokazSekcje('categories', this)">Gatunki</button>
+</nav>
+
+
+<!-- ================= KSIĄŻKI ================= -->
+<div id="sekcja-ksiazki" class="sekcja">
+  <h2>Książki</h2>
+
+  <fieldset>
+    <legend>Wyszukiwanie, filtrowanie, sortowanie</legend>
+    Tytuł: <input id="szukaj-tytul">
+    Autor: <input id="szukaj-autor">
+    Wydawnictwo: <input id="szukaj-wydawnictwo">
+    <br>
+    Gatunek: <select id="filtr-gatunek"></select>
+    Autor: <select id="filtr-autor"></select>
+    <br>
+    Sortuj wg:
+    <select id="sortuj-wg">
+      <option value="id">kolejności dodania</option>
+      <option value="title">tytułu (alfabetycznie)</option>
+      <option value="publication_year">roku wydania</option>
+    </select>
+    <select id="kierunek">
+      <option value="asc">rosnąco</option>
+      <option value="desc">malejąco</option>
+    </select>
+    <br>
+    <button onclick="wczytajKsiazki()">Szukaj</button>
+    <button onclick="wyczyscFiltry()">Wyczyść</button>
+  </fieldset>
+
+  <div id="szczegoly"></div>
+
+  <div id="lista-ksiazki"></div>
+
+  <fieldset>
+    <legend id="tytul-formularza-ksiazki">Dodaj książkę</legend>
+    <input type="hidden" id="ksiazka-id">
+    Tytuł: <input id="ksiazka-tytul"><br>
+    Rok wydania: <input id="ksiazka-rok" type="number"><br>
+    Wydawnictwo: <select id="ksiazka-wydawnictwo"></select><br>
+    Gatunek: <select id="ksiazka-gatunek"></select><br>
+    Autorzy (zaznacz jednego lub więcej):
+    <div id="ksiazka-autorzy"></div><br>
+    Seria (opcjonalnie): <select id="ksiazka-seria"></select>
+    Numer tomu: <input id="ksiazka-numer" type="number" min="1"><br>
+    <button onclick="zapiszKsiazke()">Zapisz</button>
+    <button onclick="wyczyscFormularzKsiazki()">Anuluj / wyczyść</button>
+  </fieldset>
+</div>
+
+
+<!-- ================= SERIE ================= -->
+<div id="sekcja-series" class="sekcja">
+  <h2>Serie</h2>
+
+  <fieldset>
+    <legend>Książki w serii (w kolejności tomów)</legend>
+    <select id="wybor-serii" onchange="wczytajTomy()"></select>
+    <div id="lista-tomow"></div>
+  </fieldset>
+
+  <h3>Zarządzanie seriami</h3>
+  <div id="lista-series"></div>
+  <div id="formularz-series"></div>
+</div>
+
+
+<!-- ================= AUTORZY ================= -->
+<div id="sekcja-authors" class="sekcja">
+  <h2>Autorzy</h2>
+  <div id="lista-authors"></div>
+  <div id="formularz-authors"></div>
+</div>
+
+
+<!-- ================= WYDAWNICTWA ================= -->
+<div id="sekcja-publishers" class="sekcja">
+  <h2>Wydawnictwa</h2>
+  <div id="lista-publishers"></div>
+  <div id="formularz-publishers"></div>
+</div>
+
+
+<!-- ================= GATUNKI ================= -->
+<div id="sekcja-categories" class="sekcja">
+  <h2>Gatunki</h2>
+  <div id="lista-categories"></div>
+  <div id="formularz-categories"></div>
+</div>
+
+
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script defer src="/static/js/core.js"></script>
+<script defer src="/static/js/entities.js"></script>
+<script defer src="/static/js/books.js"></script>
+<script defer src="/static/js/series.js"></script>
+<script defer src="/static/js/app.js"></script>
+</body>
+</html>

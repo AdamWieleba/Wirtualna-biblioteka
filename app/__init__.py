@@ -1,4 +1,5 @@
-from flask import Flask
+from pathlib import Path
+from flask import Flask, send_from_directory
 from app.config import DevelopmentConfig
 from app.routes.health import health_bp
 from app.routes.book import book_bp
@@ -21,6 +22,12 @@ def create_app(config_class:type = DevelopmentConfig):
     app.register_blueprint(series_bp)
 
     register_error_handlers(app)
+
+    frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
+
+    @app.get("/")
+    def index():
+        return send_from_directory(frontend_dir, "index.html")
 
     return app
 

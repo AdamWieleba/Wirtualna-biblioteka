@@ -1,0 +1,25 @@
+/* Wirtualna biblioteka – dodatkowe style ponad Bootstrapem */
+:root { --app-ink: #202b3c; --app-muted: #68758a; --app-accent: #5268d8; --app-bg: #f4f6fb; }
+body { background: var(--app-bg); color: var(--app-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.app-header { background: linear-gradient(120deg, #fff 0%, #edf1ff 100%); border: 1px solid #e4e9f4; border-radius: 1.25rem; padding: 1.7rem 2rem; box-shadow: 0 8px 28px rgba(31,45,75,.05); }
+.app-header h1 { font-weight: 750; letter-spacing: -.04em; }
+.eyebrow { color: var(--app-accent); font-size: .72rem; font-weight: 750; letter-spacing: .14em; }
+.app-nav { gap: .4rem; padding: .45rem; background: #fff; border: 1px solid #e5e9f1; border-radius: .9rem; box-shadow: 0 4px 18px rgba(31,45,75,.04); }
+.app-nav .nav-link { color: #536078; font-weight: 600; border: 0; }
+.app-nav .nav-link.active { background: var(--app-accent); color: #fff; }
+.sekcja { display: none; background: #fff; border: 1px solid #e6eaf2; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 8px 28px rgba(31,45,75,.045); }
+.sekcja h2 { font-weight: 720; letter-spacing: -.025em; margin-bottom: 1.25rem; }
+.sekcja h3 { font-weight: 650; margin-top: 1.25rem; }
+fieldset { border: 1px solid #e4e8f0 !important; border-radius: .85rem; padding: 1.2rem !important; margin: 1.2rem 0 !important; background: #fbfcff; min-width: 0; }
+legend { float: none; width: auto; padding: 0 .45rem; font-size: 1rem; font-weight: 650; color: #39465d; }
+input:not([type=hidden]), select { max-width: 100%; margin: .2rem .25rem .45rem 0; }
+button { margin: .15rem .15rem .15rem 0; }
+.btn { border-radius: .55rem; font-weight: 600; }
+.table-responsive { overflow-x: auto; }
+table { font-size: .92rem; margin-top: .75rem; }
+table th { white-space: nowrap; color: #46536b; font-size: .82rem; text-transform: uppercase; letter-spacing: .035em; }
+table td { vertical-align: middle; }
+#szczegoly { border: 1px solid #dfe5f1; border-left: 4px solid var(--app-accent); border-radius: .85rem; padding: 1.25rem; margin: 1.25rem 0; background: #f8f9ff; box-shadow: 0 5px 20px rgba(31,45,75,.05); }
+#ksiazka-autorzy label { display: inline-flex; align-items: center; gap: .4rem; margin: .25rem .8rem .25rem 0; }
+#ksiazka-autorzy input { margin: 0; }
+@media (max-width: 700px) { .container-xxl { padding-left: .75rem; padding-right: .75rem; } .app-header { padding: 1.25rem; } .sekcja { padding: 1rem; } .app-nav { flex-wrap: wrap; } }
